@@ -18,14 +18,11 @@ SmartStay/
 
 ├── planning/
 │   ├── project-plan.md
-│   ├── gantt-chart.png
-│   ├── risk-management.md
-│   └── kanban-board.png
+│   ├── gantt chart/
+│   └──  risk-management.md
 
 ├── meeting-minutes/
-│   └── meeting-01.md
 
 └──  reports/
-   └── Deliverable-1.docx
 
 ```
