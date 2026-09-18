@@ -23,6 +23,10 @@ SmartStay/
 
 ├── meeting-minutes/
 
-└──  reports/
+├── Reports/
+
+├── Design/
+
+└──  Test/
 
 ```
