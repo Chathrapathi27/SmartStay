@@ -1,0 +1,21 @@
+As per Delivarable 2 here are the documents and files that we submit with their locations.
+
+1.  Report - Deliverable_2 Document
+    Location: SmartStay/reports/Deliverable_2.pdf
+    Link:https://github.com/Chathrapathi27/SE-Team-Innovators-Group-Project-/blob/9ac0d2e23d1fb8a69a66330e51aaabdd3599d5af/SmartStay/reports/Deliverable_2.pdf
+
+2.  Design -
+    Location: SmartStay/Desing/High_level_architecture.png
+              SmartStay/Desing/Room_search_and_Blocking_workflow.png
+    Link:
+        Design1:https://github.com/Chathrapathi27/SE-Team-Innovators-Group-Project-/blob/9ac0d2e23d1fb8a69a66330e51aaabdd3599d5af/SmartStay/Design/High_level_architecture.png
+        Design2:https://github.com/Chathrapathi27/SE-Team-Innovators-Group-Project-/blob/9ac0d2e23d1fb8a69a66330e51aaabdd3599d5af/SmartStay/Design/Room_search_and_Blocking_workflow.png
+
+3.  Meeting Minutes -
+    Location: SmartStay/meeting-minutes
+    Link: meeting-04:https://github.com/Chathrapathi27/SE-Team-Innovators-Group-Project-/blob/9ac0d2e23d1fb8a69a66330e51aaabdd3599d5af/SmartStay/meeting-minutes/meeting-04.md
+
+          meeting-05:https://github.com/Chathrapathi27/SE-Team-Innovators-Group-Project-/blob/9ac0d2e23d1fb8a69a66330e51aaabdd3599d5af/SmartStay/meeting-minutes/meeting-05.md
+
+          meeting-06:https://github.com/Chathrapathi27/SE-Team-Innovators-Group-Project-/blob/9ac0d2e23d1fb8a69a66330e51aaabdd3599d5af/SmartStay/meeting-minutes/meeting-06.md
+
