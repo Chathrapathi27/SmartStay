@@ -2,9 +2,21 @@
 require("dotenv").config();
 
 const app = require("./app");
+const { testConnection } = require("./config/db");
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`SmartStay backend running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    await testConnection();
+
+    app.listen(PORT, () => {
+      console.log(`SmartStay backend running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    process.exitCode = 1;
+  }
+}
+
+startServer();
