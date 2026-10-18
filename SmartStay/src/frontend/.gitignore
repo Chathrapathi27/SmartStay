@@ -28,3 +28,5 @@ dist/
 .env
 .env.*
 !.env.example
+# Dependencies installed in the parent src directory
+../node_modules/
