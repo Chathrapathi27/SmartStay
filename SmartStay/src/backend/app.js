@@ -1,8 +1,9 @@
 
 require("dotenv").config();
-
 const express = require("express");
 const cors = require("cors");
+const authRoutes = require("./routes/authRoutes");
+const { authenticateToken } = require("./middleware/authMiddleware");
 
 const app = express();
 
@@ -18,6 +19,18 @@ app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
     message: "SmartStay API is running",
+  });
+});
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Temporary endpoint for testing JWT authentication
+app.get("/api/auth/me", authenticateToken, (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Token verified successfully",
+    user: req.user,
   });
 });
 
