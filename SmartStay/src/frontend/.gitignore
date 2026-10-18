@@ -1,5 +1,20 @@
+
+# Dependencies
+node_modules/
+../node_modules/
+/SmartStay/src/node_modules/
+# Build output
+dist/
+dist-ssr/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,26 +22,17 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Local-only files
 *.local
 
-# Editor directories and files
+# Editor and operating system files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-node_modules/
-dist/
-.env
-.env.*
-!.env.example
-# Dependencies installed in the parent src directory
-../node_modules/
