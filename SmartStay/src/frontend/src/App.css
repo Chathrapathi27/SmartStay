@@ -1,0 +1,36 @@
+
+:root {
+  /* SmartStay brand palette */
+  --color-primary: #173e35;
+  --color-primary-hover: #225748;
+  --color-secondary: #2e7d63;
+  --color-secondary-hover: #256650;
+  --color-sage: #7c9a8d;
+  --color-accent: #f59e0b;
+
+  /* Backgrounds */
+  --color-background: #f7f9f8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e8f1ec;
+
+  /* Typography colors */
+  --color-text: #333333;
+  --color-text-muted: #68756f;
+  --color-text-inverse: #ffffff;
+
+  /* Borders and feedback */
+  --color-border: #dce5df;
+  --color-error: #a52d26;
+  --color-error-background: #fff0ef;
+  --color-success: #216e4a;
+  --color-success-background: #e8f1ec;
+
+  /* Shared UI styles */
+  --font-family-base: "Segoe UI", Arial, sans-serif;
+  --radius-small: 6px;
+  --radius-medium: 8px;
+  --radius-large: 16px;
+  --shadow-card: 0 4px 20px rgb(23 62 53 / 8%);
+}
+
+

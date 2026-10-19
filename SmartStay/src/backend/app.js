@@ -1,7 +1,7 @@
-
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const propertyRoutes = require("./routes/propertyRoutes");
 const authRoutes = require("./routes/authRoutes");
 const { authenticateToken } = require("./middleware/authMiddleware");
 const profileRoutes = require("./routes/profileRoutes");
@@ -24,8 +24,13 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Property routes
+app.use("/api/properties", propertyRoutes);
+
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// Profile and availability routes
 app.use("/api/profile", profileRoutes);
 app.use("/api", availabilityRoutes);
 
@@ -35,6 +40,15 @@ app.get("/api/auth/me", authenticateToken, (req, res) => {
     success: true,
     message: "Token verified successfully",
     user: req.user,
+  });
+});
+
+// Error handler (keep this last)
+app.use((err, req, res, next) => {
+  console.error("API error:", err.message);
+  res.status(500).json({
+    success: false,
+    message: "An internal server error occurred.",
   });
 });
 
