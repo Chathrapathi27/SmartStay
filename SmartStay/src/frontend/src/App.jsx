@@ -1,38 +1,44 @@
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
+import Layout from './components/Layout';
+import { Loading, EmptyState } from './components/Feedback';
+import { PropertyEditor } from './components/PropertyForm';
+import Home from './pages/Home';
+import SearchPage from './pages/SearchPage';
+import OwnerDashboard from './pages/OwnerDashboard';
+import PropertyDetails from './pages/PropertyDetails';
+import ProfilePage from './pages/ProfilePage';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import './App.css';
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
-import "./App.css";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ProtectedRoute from "./components/ProtectedRoute";
-
-function DashboardPlaceholder() {
-  return <h1>SmartStay Dashboard</h1>;
+function Protected({ owner = false, children }) {
+  const auth = useAuth();
+  const location = useLocation();
+  if (!auth.ready) return <Loading />;
+  if (!auth.isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (owner && auth.user.role !== 'OWNER') return <EmptyState title="An owner account is required" />;
+  return children;
 }
-
-function App() {
-  return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <DashboardPlaceholder />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
-  );
+function Dashboard() {
+  const { user } = useAuth();
+  return <Navigate to={user.role === 'OWNER' ? '/owner' : '/search'} replace />;
 }
-
-export default App;
+export default function App() {
+  return <BrowserRouter><AuthProvider><Routes>
+    <Route path="login" element={<Login />} />
+    <Route path="register" element={<Register />} />
+    <Route element={<Layout />}>
+      <Route index element={<Home />} />
+      <Route path="search" element={<SearchPage />} />
+      <Route path="properties/:id" element={<PropertyDetails />} />
+      <Route path="dashboard" element={<Protected><Dashboard /></Protected>} />
+      <Route path="owner" element={<Protected owner><OwnerDashboard /></Protected>} />
+      <Route path="owner/properties/new" element={<Protected owner><PropertyEditor /></Protected>} />
+      <Route path="owner/properties/:id/edit" element={<Protected owner><PropertyEditor /></Protected>} />
+      <Route path="profile" element={<Protected><ProfilePage /></Protected>} />
+      <Route path="*" element={<EmptyState title="Page not found" />} />
+    </Route>
+  </Routes></AuthProvider></BrowserRouter>;
+}
