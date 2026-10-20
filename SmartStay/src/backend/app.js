@@ -4,8 +4,6 @@ const cors = require("cors");
 const propertyRoutes = require("./routes/propertyRoutes");
 const authRoutes = require("./routes/authRoutes");
 const { authenticateToken } = require("./middleware/authMiddleware");
-const profileRoutes = require("./routes/profileRoutes");
-const availabilityRoutes = require("./routes/availabilityRoutes");
 
 const app = express();
 
