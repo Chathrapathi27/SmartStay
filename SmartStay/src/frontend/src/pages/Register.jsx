@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { registerUser } from "../api/authApi";
+import { registerUser } from "../api/authAPI";
 import { X } from "lucide-react";
 import "./AuthPages.css";
 
@@ -40,7 +40,6 @@ function Register() {
     setMessage("");
   }
 
-  
   async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
@@ -67,13 +66,13 @@ function Register() {
       });
 
       setMessage(
-        response.message || "Account created successfully. You can now sign in.",
+        response.message ||
+          "Account created successfully. You can now sign in.",
       );
     } catch (error) {
       setMessage(error.message || "Registration failed. Please try again.");
     }
   }
-
 
   return (
     <main className="auth-page">
