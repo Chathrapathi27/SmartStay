@@ -13,17 +13,12 @@ const pool = mysql.createPool({
 
 async function testConnection() {
   const connection = await pool.getConnection();
-
   try {
-    const [rows] = await connection.query(
-      "SELECT DATABASE() AS databaseName"
-    );
-
+    const [rows] = await connection.query("SELECT DATABASE() AS databaseName");
     console.log("MySQL connected:", rows[0].databaseName);
   } finally {
     connection.release();
   }
 }
-
 module.exports = pool;
 module.exports.testConnection = testConnection;

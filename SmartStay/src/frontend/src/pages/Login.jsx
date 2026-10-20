@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
-import { loginUser } from "../api/authAPI";
-import { useAuth } from "../context/AuthContext";
+import { loginUser } from "../api/authApi";
+import { useAuth } from "../context/useAuth";
 import "./AuthPages.css";
 
 function Login() {
@@ -36,15 +36,12 @@ function Login() {
       
       const { token, user } = response.data;
 
-      console.log("Login response:", response);
-      console.log("Token received:", Boolean(token));
-      console.log("User received:", Boolean(user));
 
       login(token, user);
 
-      console.log("Session saved. Navigating to dashboard.");
 
-      navigate("/dashboard", { replace: true });
+      const from = location.state?.from?.pathname;
+      navigate(from && from.startsWith("/") && !from.startsWith("//") ? from : "/dashboard", { replace: true });
 
     } catch (error) {
       setMessage(error.message || "Login failed. Please try again.");

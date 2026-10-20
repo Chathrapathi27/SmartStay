@@ -124,4 +124,114 @@ async function searchProperties(req, res, next) {
   }
 }
 
-module.exports = { searchProperties };
+
+
+const defaultRepository = require("../repositories/propertyRepository");
+const { validateProperty } = require("../utils/propertyValidation");
+function createPropertyController(repository = defaultRepository) {
+  const safe = (handler) => async (req, res) => {
+    try {
+      await handler(req, res);
+    } catch (error) {
+      if (error.status === 503)
+        return res
+          .status(503)
+          .json({ success: false, code: error.code, message: error.message });
+      console.error("Property operation failed:", error.message);
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message: "Unable to complete the property request. Please try again.",
+        });
+    }
+  };
+  const identity = (req) => String(req.user.userId);
+  async function findOwned(req, res) {
+    const property = await repository.findById(req.params.id);
+    if (!property) {
+      res.status(404).json({ success: false, message: "Property not found." });
+      return null;
+    }
+    if (String(property.ownerId) !== identity(req)) {
+      res
+        .status(403)
+        .json({
+          success: false,
+          message: "You can only change your own properties.",
+        });
+      return null;
+    }
+    return property;
+  }
+  return {
+    list: safe(async (req, res) => {
+      const data = await repository.list(
+        req.query.mine === "true" ? { ownerId: identity(req) } : {},
+      );
+      res.json({ success: true, data });
+    }),
+    get: safe(async (req, res) => {
+      const property = await repository.findById(req.params.id);
+      if (!property)
+        return res
+          .status(404)
+          .json({ success: false, message: "Property not found." });
+      res.json({ success: true, data: property });
+    }),
+    create: safe(async (req, res) => {
+      const checked = validateProperty(req.body);
+      if (!checked.valid)
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message: "Check the property fields.",
+            errors: checked.errors,
+          });
+      const property = await repository.create(checked.data, identity(req));
+      res.status(201).json({ success: true, data: property });
+    }),
+    update: safe(async (req, res) => {
+      if (!(await findOwned(req, res))) return;
+      const checked = validateProperty(req.body);
+      if (!checked.valid)
+        return res
+          .status(400)
+          .json({
+            success: false,
+            message: "Check the property fields.",
+            errors: checked.errors,
+          });
+      const property = await repository.updateOwned(
+        req.params.id,
+        identity(req),
+        checked.data,
+      );
+      if (!property)
+        return res
+          .status(404)
+          .json({
+            success: false,
+            message: "Property is no longer available to update.",
+          });
+      res.json({ success: true, data: property });
+    }),
+    remove: safe(async (req, res) => {
+      if (!(await findOwned(req, res))) return;
+      const deleted = await repository.deleteOwned(
+        req.params.id,
+        identity(req),
+      );
+      if (!deleted)
+        return res
+          .status(404)
+          .json({
+            success: false,
+            message: "Property is no longer available to delete.",
+          });
+      res.status(204).end();
+    }),
+  };
+}
+module.exports = { searchProperties, ...createPropertyController(), createPropertyController };
