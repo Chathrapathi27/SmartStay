@@ -1,4 +1,13 @@
-export const PROPERTY_TYPES = ['Apartment', 'House', 'Room', 'Shared Housing'];
+
+export const PROPERTY_TYPES = [
+  'Apartment',
+  'House',
+  'Condo',
+  'Townhouse',
+  'Studio',
+  'Shared Room',
+];
+
 export const AMENITIES = [
   'Wi-Fi',
   'Parking',
@@ -9,52 +18,178 @@ export const AMENITIES = [
   'Other',
   'Air conditioning',
 ];
+
 export const EMPTY_PROPERTY = {
   propertyType: 'Apartment',
-  bathrooms: '',
-  area: '',
   title: '',
   description: '',
-  location: '',
+  addressLine1: '',
+  addressLine2: '',
+  city: '',
+  state: '',
+  zipCode: '',
   rent: '',
+  securityDeposit: '',
   rooms: '',
   availableRooms: '',
+  bathrooms: '',
+  furnished: false,
   availability: 'AVAILABLE',
   amenities: [],
+  availableFrom: '',
+  leaseTermMonths: '',
   media: [],
 };
+
+
 export function validateProperty(value) {
   const errors = {};
-  for (const key of ['title', 'description', 'location'])
-    if (!String(value[key] || '').trim()) errors[key] = 'This field is required.';
-  if (value.title?.length > 100) errors.title = 'Use 100 characters or fewer.';
-  if (value.description?.length > 3000) errors.description = 'Use 3,000 characters or fewer.';
-  if (value.rent === '' || !Number.isFinite(Number(value.rent)) || Number(value.rent) <= 0)
-    errors.rent = 'Enter a monthly rent greater than zero.';
-  if (!Number.isInteger(Number(value.rooms)) || Number(value.rooms) < 1)
-    errors.rooms = 'Enter at least one whole room.';
+
+  // Required text fields
+  for (const key of ['title', 'addressLine1', 'city', 'state', 'zipCode']) {
+    if (!String(value[key] || '').trim()) {
+      errors[key] = 'This field is required.';
+    }
+  }
+
+  // Title and description
+  if (value.title?.trim().length < 5) {
+    errors.title = 'Use at least 5 characters.';
+  }
+  if (value.title?.length > 150) {
+    errors.title = 'Use 150 characters or fewer.';
+  }
+  if (value.description?.length > 65535) {
+    errors.description = 'Description is too long.';
+  }
+
+  // Address validation
+  if (value.addressLine1?.length > 200) {
+    errors.addressLine1 = 'Use 200 characters or fewer.';
+  }
+  if (value.addressLine2?.length > 200) {
+    errors.addressLine2 = 'Use 200 characters or fewer.';
+  }
+  if (value.city?.length > 100) {
+    errors.city = 'Use 100 characters or fewer.';
+  }
+  if (value.state?.trim() && !/^[A-Za-z]{2}$/.test(value.state.trim())) {
+    errors.state = 'Enter a two-letter state code, such as TX.';
+  }
+  if (value.zipCode?.trim() && !/^\d{5}(-\d{4})?$/.test(value.zipCode.trim())) {
+    errors.zipCode = 'Enter a valid US ZIP code.';
+  }
+
+  // Rent
+  if (
+    value.rent === '' ||
+    !Number.isFinite(Number(value.rent)) ||
+    Number(value.rent) <= 0 ||
+    Number(value.rent) > 99999999.99
+  ) {
+    errors.rent = 'Enter a valid monthly rent greater than zero.';
+  }
+
+  // Security deposit
+  if (
+    value.securityDeposit !== '' &&
+    value.securityDeposit != null &&
+    (!Number.isFinite(Number(value.securityDeposit)) ||
+      Number(value.securityDeposit) < 0 ||
+      Number(value.securityDeposit) > 99999999.99)
+  ) {
+    errors.securityDeposit = 'Enter a valid non-negative deposit.';
+  }
+
+  // Rooms
+  if (
+    !Number.isInteger(Number(value.rooms)) ||
+    Number(value.rooms) < 1 ||
+    Number(value.rooms) > 50
+  ) {
+    errors.rooms = 'Enter between 1 and 50 total rooms.';
+  }
+
   if (
     value.availableRooms === '' ||
     !Number.isInteger(Number(value.availableRooms)) ||
     Number(value.availableRooms) < 0 ||
     Number(value.availableRooms) > Number(value.rooms)
-  )
+  ) {
     errors.availableRooms = 'Available rooms must be between zero and total rooms.';
-  if (!['AVAILABLE', 'UNAVAILABLE'].includes(value.availability))
+  }
+
+  if (
+    !['AVAILABLE', 'UNAVAILABLE', 'DRAFT'].includes(value.availability)
+  ) {
     errors.availability = 'Choose a valid status.';
-  if (value.availability === 'AVAILABLE' && Number(value.availableRooms) < 1)
+  }
+
+  if (
+    value.availability === 'AVAILABLE' &&
+    Number(value.availableRooms) < 1
+  ) {
     errors.availableRooms = 'An available listing needs at least one available room.';
-  if (value.propertyType && !PROPERTY_TYPES.includes(value.propertyType))
+  }
+
+  // Property type
+  if (!PROPERTY_TYPES.includes(value.propertyType)) {
     errors.propertyType = 'Select a valid property type.';
-  for (const key of ['bathrooms', 'area'])
-    if (
-      value[key] !== '' &&
-      value[key] != null &&
-      (!Number.isFinite(Number(value[key])) || Number(value[key]) < 0)
+  }
+
+  // Bathrooms
+  if (
+    value.bathrooms !== '' &&
+    value.bathrooms != null &&
+    (!Number.isFinite(Number(value.bathrooms)) ||
+      Number(value.bathrooms) < 0 ||
+      Number(value.bathrooms) > 99.9 ||
+      !/^\d+(\.\d)?$/.test(String(value.bathrooms)))
+  ) {
+    errors.bathrooms = 'Enter a valid bathroom count with at most one decimal place.';
+  }
+
+  // Furnished
+  if (typeof value.furnished !== 'boolean') {
+    errors.furnished = 'Choose whether the property is furnished.';
+  }
+
+  // Amenities
+  if (
+    !Array.isArray(value.amenities) ||
+    value.amenities.length > 20 ||
+    value.amenities.some(
+      (amenity) =>
+        typeof amenity !== 'string' ||
+        amenity.length > 60 ||
+        !AMENITIES.includes(amenity)
     )
-      errors[key] = 'Enter zero or a positive number.';
+  ) {
+    errors.amenities = 'Choose valid amenities.';
+  }
+
+  // Available date
+  if (
+    value.availableFrom &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(value.availableFrom)
+  ) {
+    errors.availableFrom = 'Enter a valid availability date.';
+  }
+
+  // Lease term
+  if (
+    value.leaseTermMonths !== '' &&
+    value.leaseTermMonths != null &&
+    (!Number.isInteger(Number(value.leaseTermMonths)) ||
+      Number(value.leaseTermMonths) < 1 ||
+      Number(value.leaseTermMonths) > 255)
+  ) {
+    errors.leaseTermMonths = 'Enter a lease term between 1 and 255 months.';
+  }
+
   return errors;
 }
+
 export function validateFilters(filters) {
   const { minRent, maxRent } = filters;
   if (

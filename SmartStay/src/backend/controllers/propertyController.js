@@ -73,11 +73,11 @@ async function searchProperties(req, res, next) {
 
       if (availability === "true") {
         conditions.push(
-          "p.listing_status = 'available' AND p.available_rooms > 0"
+          "p.listing_status = 'available' AND p.available_rooms > 0",
         );
       } else {
         conditions.push(
-          "(p.listing_status = 'unavailable' OR p.available_rooms = 0)"
+          "(p.listing_status = 'unavailable' OR p.available_rooms = 0)",
         );
       }
     } else {
@@ -124,8 +124,6 @@ async function searchProperties(req, res, next) {
   }
 }
 
-
-
 const defaultRepository = require("../repositories/propertyRepository");
 const { validateProperty } = require("../utils/propertyValidation");
 function createPropertyController(repository = defaultRepository) {
@@ -138,12 +136,10 @@ function createPropertyController(repository = defaultRepository) {
           .status(503)
           .json({ success: false, code: error.code, message: error.message });
       console.error("Property operation failed:", error.message);
-      return res
-        .status(500)
-        .json({
-          success: false,
-          message: "Unable to complete the property request. Please try again.",
-        });
+      return res.status(500).json({
+        success: false,
+        message: "Unable to complete the property request. Please try again.",
+      });
     }
   };
   const identity = (req) => String(req.user.userId);
@@ -154,12 +150,10 @@ function createPropertyController(repository = defaultRepository) {
       return null;
     }
     if (String(property.ownerId) !== identity(req)) {
-      res
-        .status(403)
-        .json({
-          success: false,
-          message: "You can only change your own properties.",
-        });
+      res.status(403).json({
+        success: false,
+        message: "You can only change your own properties.",
+      });
       return null;
     }
     return property;
@@ -182,13 +176,11 @@ function createPropertyController(repository = defaultRepository) {
     create: safe(async (req, res) => {
       const checked = validateProperty(req.body);
       if (!checked.valid)
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Check the property fields.",
-            errors: checked.errors,
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Check the property fields.",
+          errors: checked.errors,
+        });
       const property = await repository.create(checked.data, identity(req));
       res.status(201).json({ success: true, data: property });
     }),
@@ -196,25 +188,21 @@ function createPropertyController(repository = defaultRepository) {
       if (!(await findOwned(req, res))) return;
       const checked = validateProperty(req.body);
       if (!checked.valid)
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Check the property fields.",
-            errors: checked.errors,
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Check the property fields.",
+          errors: checked.errors,
+        });
       const property = await repository.updateOwned(
         req.params.id,
-        identity(req),
         checked.data,
+        identity(req),
       );
       if (!property)
-        return res
-          .status(404)
-          .json({
-            success: false,
-            message: "Property is no longer available to update.",
-          });
+        return res.status(404).json({
+          success: false,
+          message: "Property is no longer available to update.",
+        });
       res.json({ success: true, data: property });
     }),
     remove: safe(async (req, res) => {
@@ -224,14 +212,16 @@ function createPropertyController(repository = defaultRepository) {
         identity(req),
       );
       if (!deleted)
-        return res
-          .status(404)
-          .json({
-            success: false,
-            message: "Property is no longer available to delete.",
-          });
+        return res.status(404).json({
+          success: false,
+          message: "Property is no longer available to delete.",
+        });
       res.status(204).end();
     }),
   };
 }
-module.exports = { searchProperties, ...createPropertyController(), createPropertyController };
+module.exports = {
+  searchProperties,
+  ...createPropertyController(),
+  createPropertyController,
+};

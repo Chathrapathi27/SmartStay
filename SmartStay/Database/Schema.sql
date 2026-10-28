@@ -178,6 +178,29 @@ CREATE TABLE properties (
   FULLTEXT INDEX ftx_prop_text (title, description, address_line1, city)
 ) ENGINE=InnoDB;
 
+
+-- Stores photos and videos associated with property listings.
+CREATE TABLE IF NOT EXISTS property_media (
+    media_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    property_id BIGINT UNSIGNED NOT NULL,
+    file_name VARCHAR(255) NOT NULL,
+    file_path VARCHAR(500) NOT NULL,
+    media_type ENUM('image', 'video') NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    file_size BIGINT UNSIGNED NOT NULL,
+    display_order INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (media_id),
+    INDEX idx_property_media_property_id (property_id),
+
+    CONSTRAINT fk_property_media_property
+        FOREIGN KEY (property_id)
+        REFERENCES properties(property_id)
+        ON DELETE CASCADE
+);
+
+
 -- Cross-table rule a CHECK constraint cannot express:
 -- only users with role 'owner' (or 'admin') can own a property (FR-16, FR-22).
 

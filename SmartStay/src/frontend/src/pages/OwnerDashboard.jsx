@@ -56,13 +56,25 @@ export default function OwnerDashboard() {
                 <span>Total Listings</span>
               </div>
               <div>
-                <strong>{result.data.filter((p) => p.availability === 'AVAILABLE').length}</strong>
+                <strong>
+                  {
+                    result.data.filter(
+                      (p) =>
+                        (p.listingStatus ?? p.availability)?.toUpperCase() ===
+                        "AVAILABLE",
+                    ).length
+                  }
+                </strong>
                 <span>Available</span>
               </div>
               <div>
-                <strong>
-                  {result.data.filter((p) => p.availability === 'UNAVAILABLE').length}
-                </strong>
+                {
+                  result.data.filter(
+                    (p) =>
+                      (p.listingStatus ?? p.availability)?.toUpperCase() ===
+                      "UNAVAILABLE",
+                  ).length
+                }
                 <span>Unavailable</span>
               </div>
             </div>
@@ -77,12 +89,12 @@ export default function OwnerDashboard() {
               <div className="owner-list">
                 {result.data.map((p) => (
                   <article className="owner-row" key={p.id}>
-                    <Link className="owner-image" to={'/properties/' + p.id}>
+                    <Link className="owner-image" to={"/properties/" + p.id}>
                       <PropertyImage property={p} />
                     </Link>
                     <div className="owner-row-info">
                       <h3>
-                        <Link to={'/properties/' + p.id}>{p.title}</Link>
+                        <Link to={"/properties/" + p.id}>{p.title}</Link>
                       </h3>
                       <strong>
                         {money(p.rent)}
@@ -94,11 +106,11 @@ export default function OwnerDashboard() {
                       </p>
                     </div>
                     <div className="owner-row-actions">
-                      <StatusBadge status={p.availability} />
+                      <StatusBadge status={p.listingStatus ?? p.availability} />
                       <div>
                         <Link
                           className="button secondary small"
-                          to={'/owner/properties/' + p.id + '/edit'}
+                          to={"/owner/properties/" + p.id + "/edit"}
                         >
                           Edit
                         </Link>
@@ -106,7 +118,7 @@ export default function OwnerDashboard() {
                           className="button danger-outline small"
                           onClick={() => {
                             setSelected(p);
-                            setError('');
+                            setError("");
                             dialog.current.showModal();
                           }}
                         >
@@ -133,7 +145,8 @@ export default function OwnerDashboard() {
         >
           <h2 id="delete-title">Delete this property?</h2>
           <p>
-            Remove “{selected?.title}” from your listings and search results? This cannot be undone.
+            Remove “{selected?.title}” from your listings and search results?
+            This cannot be undone.
           </p>
           <ErrorMessage message={error} />
           <div className="form-actions">
@@ -144,8 +157,12 @@ export default function OwnerDashboard() {
             >
               Cancel
             </button>
-            <button className="button destructive" disabled={busy} onClick={remove}>
-              {busy ? 'Deleting…' : 'Delete property'}
+            <button
+              className="button destructive"
+              disabled={busy}
+              onClick={remove}
+            >
+              {busy ? "Deleting…" : "Delete property"}
             </button>
           </div>
         </dialog>

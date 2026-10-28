@@ -15,19 +15,23 @@ export function PropertyImage({ property }) {
     />
   );
 }
+
 export function StatusBadge({ status }) {
+  const isAvailable = status?.toUpperCase() === "AVAILABLE";
+
   return (
-    <span className={'badge ' + (status === 'AVAILABLE' ? 'available' : 'unavailable')}>
-      {status === 'AVAILABLE' ? 'Available' : 'Unavailable'}
+    <span className={"badge " + (isAvailable ? "available" : "unavailable")}>
+      {isAvailable ? "Available" : "Unavailable"}
     </span>
   );
 }
+
 export default function PropertyCard({ property }) {
   return (
     <article className="property-card">
       <Link className="card-image" to={'/properties/' + property.id}>
         <PropertyImage property={property} />
-        <StatusBadge status={property.availability} />
+        <StatusBadge status={property.listingStatus ?? property.availability} />
       </Link>
       <div className="card-body">
         <h3>

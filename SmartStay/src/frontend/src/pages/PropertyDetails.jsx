@@ -43,6 +43,9 @@ function Details({ id }) {
       </div>
     );
   const p = result.data;
+  const status = (p.listingStatus ?? p.availability ?? "").toUpperCase();
+
+  const isAvailable = status === "AVAILABLE";
   const owned = auth.user?.role === 'OWNER' && String(auth.user?.id) === String(p.ownerId);
   const media = p.media?.[selected];
   return (
@@ -64,15 +67,20 @@ function Details({ id }) {
             {p.location}
           </p>
         </div>
-        <span className={'badge static ' + (p.availability === 'AVAILABLE' ? '' : 'muted')}>
-          {p.availability === 'AVAILABLE' ? 'Available now' : 'Currently unavailable'}
+        <span className={"badge static " + (isAvailable ? "" : "muted")}>
+          {isAvailable ? "Available now" : "Currently unavailable"}
         </span>
       </div>
       <div className="detail-layout">
         <div>
           <div className="gallery-main">
-            {media?.type.startsWith('video/') ? (
-              <video key={media.id} src={media.url} controls aria-label={media.name} />
+            {media?.type.startsWith("video/") ? (
+              <video
+                key={media.id}
+                src={media.url}
+                controls
+                aria-label={media.name}
+              />
             ) : media ? (
               <img src={media.url} alt={media.name || p.title} />
             ) : (
@@ -84,20 +92,26 @@ function Details({ id }) {
               {p.media.map((m, i) => (
                 <button
                   key={m.id}
-                  aria-label={'View ' + m.name}
+                  aria-label={"View " + m.name}
                   aria-pressed={selected === i}
                   onClick={() => setSelected(i)}
                 >
-                  {m.type.startsWith('video/') ? <span>▶ Video</span> : <img src={m.url} alt="" />}
+                  {m.type.startsWith("video/") ? (
+                    <span>▶ Video</span>
+                  ) : (
+                    <img src={m.url} alt="" />
+                  )}
                 </button>
               ))}
             </div>
           )}
           <div className="detail-facts">
             <span>{p.rooms} Bedrooms</span>
-            <span>{p.bathrooms ?? '—'} Bathrooms</span>
-            <span>{p.propertyType || 'Property'}</span>
-            <span>{p.area ? `${p.area.toLocaleString()} sq ft` : 'Area not listed'}</span>
+            <span>{p.bathrooms ?? "—"} Bathrooms</span>
+            <span>{p.propertyType || "Property"}</span>
+            <span>
+              {p.area ? `${p.area.toLocaleString()} sq ft` : "Area not listed"}
+            </span>
           </div>
           <section className="detail-section">
             <h2>Description</h2>
@@ -136,11 +150,14 @@ function Details({ id }) {
           </div>
           <div className="summary-row">
             <span>Listing status</span>
-            <strong>{p.availability === 'AVAILABLE' ? 'Available' : 'Unavailable'}</strong>
+            <strong>{isAvailable ? "Available" : "Unavailable"}</strong>
           </div>
           {owned ? (
             <>
-              <Link className="button full" to={'/owner/properties/' + id + '/edit'}>
+              <Link
+                className="button full"
+                to={"/owner/properties/" + id + "/edit"}
+              >
                 Edit this listing <Icon name="arrow" />
               </Link>
               <button
@@ -152,8 +169,8 @@ function Details({ id }) {
             </>
           ) : (
             <p className="summary-note">
-              Explore the details and find the space that fits your life. Room reservations are not
-              available in this Phase 1 build.
+              Explore the details and find the space that fits your life. Room
+              reservations are not available in this Phase 1 build.
             </p>
           )}
           <ErrorMessage message={error} />
@@ -167,7 +184,8 @@ function Details({ id }) {
       >
         <h2>Delete this listing?</h2>
         <p>
-          “{p.title}” will be removed from your dashboard and search results. This cannot be undone.
+          “{p.title}” will be removed from your dashboard and search results.
+          This cannot be undone.
         </p>
         <div className="form-actions">
           <button
@@ -177,8 +195,12 @@ function Details({ id }) {
           >
             Keep listing
           </button>
-          <button className="button destructive" disabled={deleting} onClick={remove}>
-            {deleting ? 'Deleting…' : 'Delete listing'}
+          <button
+            className="button destructive"
+            disabled={deleting}
+            onClick={remove}
+          >
+            {deleting ? "Deleting…" : "Delete listing"}
           </button>
         </div>
       </dialog>
