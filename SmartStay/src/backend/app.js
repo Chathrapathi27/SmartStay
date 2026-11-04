@@ -5,6 +5,8 @@ const cors = require("cors");
 
 const propertyRoutes = require("./routes/propertyRoutes");
 const authRoutes = require("./routes/authRoutes");
+const availabilityRoutes = require("./routes/availabilityRoutes");
+const profileRoutes = require("./routes/profileRoutes");
 const { authenticateToken } = require("./middleware/authMiddleware");
 
 const app = express();
@@ -28,8 +30,13 @@ app.get("/api/health", (req, res) => {
 // Property API
 app.use("/api/properties", propertyRoutes);
 
+// Availability API
+app.use("/api", availabilityRoutes);
 // Authentication API
 app.use("/api/auth", authRoutes);
+// Profile API
+app.use("/api/profile", profileRoutes);
+
 
 // Verify the current user's JWT
 app.get("/api/auth/me", authenticateToken, (req, res) => {

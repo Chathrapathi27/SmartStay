@@ -1,11 +1,10 @@
-
 const jwt = require("jsonwebtoken");
+const db = require("../config/db");
 
-function authenticateToken(req, res, next) {
+async function authenticateToken(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
 
-    // Check whether the Authorization header exists
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return res.status(401).json({
         success: false,
@@ -13,21 +12,42 @@ function authenticateToken(req, res, next) {
       });
     }
 
-    // Extract the token from "Bearer <token>"
     const token = authHeader.split(" ")[1];
 
-    // Verify the signature and expiration
     const decoded = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
 
-    // Attach the authenticated identity to the request
+    const userId = Number(decoded.sub);
+
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication token",
+      });
+    }
+
+    // Verify that the account still exists and is active.
+    const [rows] = await db.query(
+      `SELECT user_id, role
+       FROM users
+       WHERE user_id = ?
+         AND account_status = 'active'`,
+      [userId],
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: "Account is inactive or no longer exists",
+      });
+    }
+
     req.user = {
-      userId: decoded.sub,
-      role: decoded.role,
+      userId: rows[0].user_id,
+      role: rows[0].role,
     };
 
-    // Continue to the requested route
     return next();
   } catch (error) {
     if (
