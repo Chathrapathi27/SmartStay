@@ -9,6 +9,7 @@ import SearchPage from './pages/SearchPage';
 import OwnerDashboard from './pages/OwnerDashboard';
 import PropertyDetails from './pages/PropertyDetails';
 import ProfilePage from './pages/ProfilePage';
+import RoommatesPage from './pages/RoommatesPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import './App.css';
@@ -37,6 +38,7 @@ export default function App() {
       <Route path="owner" element={<Protected owner><OwnerDashboard /></Protected>} />
       <Route path="owner/properties/new" element={<Protected owner><PropertyEditor /></Protected>} />
       <Route path="owner/properties/:id/edit" element={<Protected owner><PropertyEditor /></Protected>} />
+      <Route path="roommates" element={<Protected><RoommatesPage /></Protected>} />
       <Route path="profile" element={<Protected><ProfilePage /></Protected>} />
       <Route path="*" element={<EmptyState title="Page not found" />} />
     </Route>

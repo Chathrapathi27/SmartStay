@@ -93,7 +93,7 @@ let connection;
 function db() {
   if (!connection)
     connection = new Promise((resolve, reject) => {
-      const request = indexedDB.open('smartstay-pj-simple-demo', 1);
+      const request = indexedDB.open('smartstay-demo', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('data');
       request.onsuccess = () => resolve(request.result);
       request.onerror = () =>
