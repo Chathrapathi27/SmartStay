@@ -37,6 +37,7 @@ export default function Layout() {
           {auth.user && (
             <>
               {auth.user.role === 'OWNER' && <NavLink to="/owner">My Listings</NavLink>}
+              <NavLink to="/roommates">Roommates</NavLink>
               <NavLink to="/profile">Profile</NavLink>
             </>
           )}
