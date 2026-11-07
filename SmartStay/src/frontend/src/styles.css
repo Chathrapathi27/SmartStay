@@ -236,6 +236,7 @@ input[type="checkbox"] {
   gap: 20px;
   padding: 16px max(24px, calc((100vw - 1132px) / 2));
   background: white;
+  background-color: var(--green);
   border-bottom: 1px solid var(--line);
 }
 .header nav,
@@ -247,10 +248,52 @@ input[type="checkbox"] {
 .header nav a {
   font-size: 13px;
 }
+.header nav a,
+.header .text-button {
+  color: #FFFFFF;
+}
 .header nav a.active {
-  color: var(--primary);
+  color: #d3f3e2;
   text-decoration: underline;
   text-underline-offset: 8px;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.nav-house-icon {
+  width: 54px;
+  height: 54px;
+  padding: 5px;
+  background-color: #d3f3e2;
+  border-radius: 10px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.nav-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.nav-brand-name {
+  color: #d3f3e2;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.nav-brand-name span {
+  color: #25923d;
+}
+
+.nav-brand-text small {
+  color: #E8F3ED;
 }
 .avatar {
   border-radius: 50%;
@@ -823,6 +866,19 @@ dialog::backdrop {
     width: 100%;
     justify-content: center;
     gap: 18px;
+  }
+  .nav-house-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .nav-brand-name {
+    font-size: 24px;
+  }
+
+  .nav-brand-text small {
+    font-size: 9px;
+    letter-spacing: 1.5px;
   }
   .account {
     margin-left: auto;
