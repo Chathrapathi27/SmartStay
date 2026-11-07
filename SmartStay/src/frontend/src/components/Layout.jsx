@@ -36,8 +36,11 @@ export default function Layout() {
           <NavLink to="/search">Search</NavLink>
           {auth.user && (
             <>
-              {auth.user.role === 'OWNER' && <NavLink to="/owner">My Listings</NavLink>}
+              {auth.user.role === "OWNER" && (
+                <NavLink to="/owner">My Listings</NavLink>
+              )}
               <NavLink to="/roommates">Roommates</NavLink>
+              <NavLink to="/messages">Messages</NavLink>
               <NavLink to="/profile">Profile</NavLink>
             </>
           )}
@@ -67,9 +70,12 @@ export default function Layout() {
       {IS_DEMO && (
         <div className="demo-bar">
           <span>
-            <strong>UI demo</strong> · Sample properties and local browser storage.
+            <strong>UI demo</strong> · Sample properties and local browser
+            storage.
           </span>
-          {!auth.user && <button onClick={auth.demoSignIn}>Try owner view →</button>}
+          {!auth.user && (
+            <button onClick={auth.demoSignIn}>Try owner view →</button>
+          )}
         </div>
       )}
       <main id="main" tabIndex="-1">

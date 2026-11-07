@@ -8,6 +8,7 @@ const authRoutes = require("./routes/authRoutes");
 const availabilityRoutes = require("./routes/availabilityRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const { authenticateToken } = require("./middleware/authMiddleware");
+const messageRoutes = require("./routes/messageRoutes");
 
 const app = express();
 
@@ -36,7 +37,8 @@ app.use("/api", availabilityRoutes);
 app.use("/api/auth", authRoutes);
 // Profile API
 app.use("/api/profile", profileRoutes);
-
+// Messaging API
+app.use("/api/messages", messageRoutes);
 
 // Verify the current user's JWT
 app.get("/api/auth/me", authenticateToken, (req, res) => {
