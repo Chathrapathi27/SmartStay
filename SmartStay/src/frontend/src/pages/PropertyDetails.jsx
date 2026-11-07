@@ -1,13 +1,14 @@
-import { useLoad } from '../hooks/useLoad';
-import { useCallback } from 'react';
-import { useRef, useState } from 'react';
-import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/useAuth';
-import { properties } from '../services/api';
-import { money } from '../utils/validation';
-import { PropertyImage } from '../components/PropertyCard';
-import { ErrorMessage, Loading } from '../components/Feedback';
-import Icon from '../components/Icons';
+import { useLoad } from "../hooks/useLoad";
+import { useCallback } from "react";
+import { useRef, useState } from "react";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
+import { properties } from "../services/api";
+import { money } from "../utils/validation";
+import { PropertyImage } from "../components/PropertyCard";
+import { ErrorMessage, Loading } from "../components/Feedback";
+import { messageApi } from "../services/messageApi";
+import Icon from "../components/Icons";
 export default function PropertyDetails() {
   const { id } = useParams();
   return <Details key={id} id={id} />;
@@ -19,14 +20,15 @@ function Details({ id }) {
   const result = useLoad(useCallback(() => properties.get(id), [id]));
   const [selected, setSelected] = useState(0);
   const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+  const [startingConversation, setStartingConversation] = useState(false);
   const dialog = useRef(null);
   async function remove() {
     setDeleting(true);
-    setError('');
+    setError("");
     try {
       await properties.remove(id, auth);
-      navigate('/owner', { replace: true });
+      navigate("/owner", { replace: true });
     } catch (e) {
       setError(e.message);
       dialog.current?.close();
@@ -34,6 +36,44 @@ function Details({ id }) {
       setDeleting(false);
     }
   }
+
+  async function startConversation() {
+    if (!auth.token || !auth.user) {
+      navigate("/login");
+      return;
+    }
+
+    setStartingConversation(true);
+    setError("");
+
+    try {
+      const result = await messageApi.createConversation(
+        {
+          conversationType: "property",
+          propertyId: id,
+        },
+        auth.token,
+      );
+
+      const conversationId =
+        result.conversation?.conversation_id ?? result.conversationId;
+
+      if (!conversationId) {
+        throw new Error(
+          "Conversation was created, but its ID was not returned.",
+        );
+      }
+
+      navigate("/messages", {
+        state: { conversationId },
+      });
+    } catch (e) {
+      setError(e.message || "Unable to start a conversation.");
+    } finally {
+      setStartingConversation(false);
+    }
+  }
+
   if (result.loading) return <Loading />;
   if (result.error)
     return (
@@ -46,7 +86,8 @@ function Details({ id }) {
   const status = (p.listingStatus ?? p.availability ?? "").toUpperCase();
 
   const isAvailable = status === "AVAILABLE";
-  const owned = auth.user?.role === 'OWNER' && String(auth.user?.id) === String(p.ownerId);
+  const owned =
+    auth.user?.role === "OWNER" && String(auth.user?.id) === String(p.ownerId);
   const media = p.media?.[selected];
   return (
     <div className="page">
@@ -152,25 +193,24 @@ function Details({ id }) {
             <span>Listing status</span>
             <strong>{isAvailable ? "Available" : "Unavailable"}</strong>
           </div>
-          {owned ? (
+          {auth.user?.role === "TENANT" ? (
             <>
-              <Link
-                className="button full"
-                to={"/owner/properties/" + id + "/edit"}
-              >
-                Edit this listing <Icon name="arrow" />
-              </Link>
               <button
-                className="text-button danger full"
-                onClick={() => dialog.current.showModal()}
+                className="button full"
+                onClick={startConversation}
+                disabled={startingConversation}
               >
-                Delete listing
+                {startingConversation
+                  ? "Opening conversation…"
+                  : "Message Owner"}
               </button>
+              <p className="summary-note">
+                Have questions about this property? Contact the owner directly.
+              </p>
             </>
           ) : (
             <p className="summary-note">
-              Explore the details and find the space that fits your life. Room
-              reservations are not available in this Phase 1 build.
+              Explore the details and find the space that fits your life.
             </p>
           )}
           <ErrorMessage message={error} />

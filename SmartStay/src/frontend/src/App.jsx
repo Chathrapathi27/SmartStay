@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage';
 import RoommatesPage from './pages/RoommatesPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Messages from "./pages/Messages";
 import './App.css';
 
 function Protected({ owner = false, children }) {
@@ -39,6 +40,7 @@ export default function App() {
       <Route path="owner/properties/new" element={<Protected owner><PropertyEditor /></Protected>} />
       <Route path="owner/properties/:id/edit" element={<Protected owner><PropertyEditor /></Protected>} />
       <Route path="roommates" element={<Protected><RoommatesPage /></Protected>} />
+      <Route path="messages" element={<Protected><Messages /></Protected>} />
       <Route path="profile" element={<Protected><ProfilePage /></Protected>} />
       <Route path="*" element={<EmptyState title="Page not found" />} />
     </Route>
