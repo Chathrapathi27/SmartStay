@@ -23,6 +23,28 @@ export default function RoommatesPage() {
     ),
   );
 
+  const matches = useLoad(
+    useCallback(async () => {
+      if (user?.role !== "TENANT") {
+        return { items: [], count: 0, disabled: true };
+      }
+
+      const profile = await roommateApi.get({ user, token });
+
+      const optedIn =
+        profile.looking_for_roommate === true ||
+        profile.looking_for_roommate === 1 ||
+        profile.looking_for_roommate === "1" ||
+        profile.looking_for_roommate === "true";
+
+      if (!optedIn) {
+        return { items: [], count: 0, needsOptIn: true };
+      }
+
+      return roommateApi.matches({ limit: 20, min_score: 0 }, { user, token });
+    }, [user, token]),
+  );
+
   async function startRoommateConversation(participantId) {
     if (!token || !user) {
       navigate("/login");
@@ -102,6 +124,115 @@ export default function RoommatesPage() {
         </button>
       </form>
       {messageError && <ErrorMessage message={messageError} />}
+      {user?.role === "TENANT" && (
+        <section className="roommate-matches">
+          <div className="page-heading">
+            <div>
+              <span className="eyebrow">SMART MATCHING</span>
+              <h2>Recommended roommates</h2>
+              <p>People ranked by compatibility with your preferences.</p>
+            </div>
+          </div>
+
+          {matches.loading ? (
+            <Loading />
+          ) : matches.error ? (
+            <ErrorMessage message={matches.error} />
+          ) : matches.data?.needsOptIn ? (
+            <EmptyState title="Enable roommate matching">
+              <p>
+                Complete your roommate profile and enable visibility to see
+                compatible roommates.
+              </p>
+              <Link className="button" to="/profile">
+                Update my profile
+              </Link>
+            </EmptyState>
+          ) : !matches.data?.items?.length ? (
+            <EmptyState title="No compatible roommates found">
+              <p>Check back later as more people join SmartStay.</p>
+            </EmptyState>
+          ) : (
+            <div className="roommate-grid">
+              {matches.data.items.map((match) => (
+                <article
+                  className="form-card roommate-card"
+                  key={match.user_id}
+                >
+                  <div className="match-score">{match.match_score}% Match</div>
+
+                  <div className="roommate-person">
+                    <span className="avatar" aria-hidden="true">
+                      {match.first_name?.charAt(0)}
+                    </span>
+                    <div>
+                      <h2>
+                        {match.first_name} {match.last_name}
+                      </h2>
+                      <p>
+                        {[match.preferred_area, match.preferred_city]
+                          .filter(Boolean)
+                          .join(", ") || "Location not specified"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="roommate-bio">
+                    {match.bio || "No bio provided."}
+                  </p>
+
+                  <dl>
+                    <div>
+                      <dt>Age</dt>
+                      <dd>{match.age ?? "Not specified"}</dd>
+                    </div>
+                    <div>
+                      <dt>Occupation</dt>
+                      <dd>{labelValue(match.occupation) || "Not specified"}</dd>
+                    </div>
+                    <div>
+                      <dt>University</dt>
+                      <dd>{match.university || "Not specified"}</dd>
+                    </div>
+                  </dl>
+
+                  {match.shared_hobbies?.length > 0 && (
+                    <div className="roommate-hobbies">
+                      {match.shared_hobbies.map((hobby, index) => (
+                        <span className="badge" key={`${hobby}-${index}`}>
+                          {hobby}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {match.match_reasons?.length > 0 && (
+                    <div className="match-reasons">
+                      <strong>Why you match</strong>
+                      <ul>
+                        {match.match_reasons.map((reason, index) => (
+                          <li key={index}>{reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="button full"
+                    onClick={() => startRoommateConversation(match.user_id)}
+                    disabled={startingUserId !== null}
+                  >
+                    {startingUserId === String(match.user_id)
+                      ? "Opening conversation..."
+                      : "Message"}
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       {loaded.loading ? (
         <Loading />
       ) : loaded.error ? (

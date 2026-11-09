@@ -377,6 +377,10 @@ footer {
   border-radius: 7px;
   overflow: hidden;
 }
+
+.property-card {
+  position: relative;
+}
 .card-image {
   display: block;
   position: relative;
@@ -394,6 +398,66 @@ footer {
   right: 8px;
   bottom: 8px;
 }
+
+/* Favorites heart button */
+.favorite-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  color: #555;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.favorite-button:hover {
+  color: #e5395b;
+  transform: scale(1.08);
+}
+
+.favorite-button.is-favorite {
+  color: #e5395b;
+}
+
+.favorite-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.search-image-wrapper {
+  position: relative;
+  height: 155px;
+}
+
+.search-image-wrapper .search-image {
+  height: 100%;
+}
+
+.nav-favorites {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-favorites svg {
+  color: #e5395b;
+}
+
+.nav-favorites.active {
+  color: #e5395b;
+  font-weight: 600;
+}
+
 .badge {
   display: inline-block;
   border-radius: 14px;

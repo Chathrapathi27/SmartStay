@@ -1,7 +1,8 @@
 import { useLoad } from '../hooks/useLoad';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from 'react-router-dom';
-import { properties } from '../services/api';
+import { properties, favorites } from "../services/api";
+import { useAuth } from "../context/useAuth";
 import { validateFilters } from '../utils/validation';
 import { ErrorMessage, Loading } from '../components/Feedback';
 import SearchFilters from '../components/SearchFilters';
@@ -19,13 +20,69 @@ export default function SearchPage() {
     if (error) throw new Error(error);
     return properties.search(filters);
   }, [filters]));
+    const { token, user, isAuthenticated } = useAuth();
+
+    const [favoriteIds, setFavoriteIds] = useState([]);
+  const [favoriteBusyIds, setFavoriteBusyIds] = useState([]);
+  
+  useEffect(() => {
+    if (!isAuthenticated || !token || user?.role !== "TENANT") {
+      setFavoriteIds([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    favorites
+      .ids({ token })
+      .then((ids) => {
+        if (!cancelled) {
+          setFavoriteIds(ids.map(String));
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load favorites:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, token, user?.role]);
+    async function toggleFavorite(propertyId) {
+      const id = String(propertyId);
+
+      if (favoriteBusyIds.includes(id)) return;
+
+      setFavoriteBusyIds((current) => [...current, id]);
+
+      try {
+        if (favoriteIds.includes(id)) {
+          await favorites.remove(id, { token });
+          setFavoriteIds((current) => current.filter((item) => item !== id));
+        } else {
+          await favorites.add(id, { token });
+          setFavoriteIds((current) => [...current, id]);
+        }
+      } catch (error) {
+        console.error("Failed to update favorite:", error);
+        alert("Could not update favorites. Please try again.");
+      } finally {
+        setFavoriteBusyIds((current) => current.filter((item) => item !== id));
+      }
+    }
+
   function apply(f) {
     setParams(Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '')));
   }
   return (
     <div className="page search-layout">
       <aside>
-        <SearchFilters key={key} filters={filters} onApply={apply} onClear={() => setParams({})} />
+        <SearchFilters
+          key={key}
+          filters={filters}
+          onApply={apply}
+          onClear={() => setParams({})}
+        />
       </aside>
       <section>
         <div className="section-heading results-heading">
@@ -35,7 +92,7 @@ export default function SearchPage() {
           <label className="sort-label">
             Sort by
             <select
-              value={filters.sort || 'newest'}
+              value={filters.sort || "newest"}
               onChange={(e) => apply({ ...filters, sort: e.target.value })}
             >
               <option value="newest">Newest</option>
@@ -54,7 +111,12 @@ export default function SearchPage() {
             </button>
           </>
         ) : (
-          <SearchResults properties={result.data} />
+          <SearchResults
+            properties={result.data}
+            favoriteIds={favoriteIds}
+            onFavoriteToggle={toggleFavorite}
+            favoriteBusyIds={favoriteBusyIds}
+          />
         )}
       </section>
     </div>

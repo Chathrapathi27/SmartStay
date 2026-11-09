@@ -178,6 +178,29 @@ CREATE TABLE properties (
   FULLTEXT INDEX ftx_prop_text (title, description, address_line1, city)
 ) ENGINE=InnoDB;
 
+-- ============================================
+-- FAVORITES TABLE
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS favorites (
+    user_id BIGINT UNSIGNED NOT NULL,
+    property_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (user_id, property_id),
+
+    CONSTRAINT fk_favorites_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_favorites_property
+        FOREIGN KEY (property_id)
+        REFERENCES properties(property_id)
+        ON DELETE CASCADE,
+
+    INDEX idx_favorites_property (property_id)
+) ENGINE=InnoDB;
 
 -- Stores photos and videos associated with property listings.
 CREATE TABLE IF NOT EXISTS property_media (
