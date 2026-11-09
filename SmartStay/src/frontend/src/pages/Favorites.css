@@ -1,0 +1,15 @@
+.favorite-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64756d;
+}
+.favorite-button:hover { background: var(--light); color: #b42318; }
+.favorite-button.is-saved { color: #b42318; }
+.saved-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.saved-grid .card-body h3 { min-height: 0; }

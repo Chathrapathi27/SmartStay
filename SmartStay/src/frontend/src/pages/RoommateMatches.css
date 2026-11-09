@@ -1,0 +1,12 @@
+.match-filter { max-width: 280px; }
+.match-filter input[type="range"] { padding: 0; border: 0; accent-color: var(--primary); }
+.roommate-person .match-score {
+  margin-left: auto;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--light);
+  color: var(--green);
+  font-weight: 700;
+}
+.match-reasons { margin: 0; padding-left: 18px; font-size: 13px; color: #64756d; }
+.roommate-hobbies .badge.shared { background: var(--green); color: white; }
