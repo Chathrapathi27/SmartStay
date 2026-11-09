@@ -9,6 +9,7 @@ const availabilityRoutes = require("./routes/availabilityRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const { authenticateToken } = require("./middleware/authMiddleware");
 const messageRoutes = require("./routes/messageRoutes");
+const favoritesRoutes = require("./routes/favoritesRoutes");
 
 const app = express();
 
@@ -39,6 +40,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 // Messaging API
 app.use("/api/messages", messageRoutes);
+// Favorites API
+app.use("/api/favorites", favoritesRoutes);
 
 // Verify the current user's JWT
 app.get("/api/auth/me", authenticateToken, (req, res) => {
