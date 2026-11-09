@@ -1,19 +1,32 @@
-import { Link } from 'react-router-dom';
-import { PropertyImage, StatusBadge } from './PropertyCard';
-import { money } from '../utils/validation';
-import Icon from './Icons';
-import { EmptyState } from './Feedback';
-export default function SearchResults({ properties }) {
+import { Link } from "react-router-dom";
+import { PropertyImage, StatusBadge, FavoriteButton } from "./PropertyCard";
+import { money } from "../utils/validation";
+import Icon from "./Icons";
+import { EmptyState } from "./Feedback";
+
+export default function SearchResults({
+  properties,
+  favoriteIds = [],
+  onFavoriteToggle,
+  favoriteBusyIds = [],
+}) {
   return properties.length ? (
     <div className="search-results">
       {properties.map((p) => (
         <article className="search-card" key={p.id}>
-          <Link className="search-image" to={'/properties/' + p.id}>
-            <PropertyImage property={p} />
-          </Link>
+          <div className="search-image-wrapper">
+            <FavoriteButton
+              isFavorite={favoriteIds.includes(String(p.id))}
+              onToggle={() => onFavoriteToggle?.(p.id)}
+              busy={favoriteBusyIds.includes(String(p.id))}
+            />
+            <Link className="search-image" to={"/properties/" + p.id}>
+              <PropertyImage property={p} />
+            </Link>
+          </div>
           <div>
             <h3>
-              <Link to={'/properties/' + p.id}>{p.title}</Link>
+              <Link to={"/properties/" + p.id}>{p.title}</Link>
             </h3>
             <strong className="rent">
               {money(p.rent)}
@@ -24,11 +37,15 @@ export default function SearchResults({ properties }) {
               {p.location}
             </p>
             <p className="room-info">
-              {p.rooms} Beds · {p.bathrooms ?? '—'} Baths · {p.propertyType}
+              {p.rooms} Beds · {p.bathrooms ?? "—"} Baths · {p.propertyType}
             </p>
             <StatusBadge status={p.availability} />
           </div>
-          <Link className="result-open" to={'/properties/' + p.id} aria-label={'Open ' + p.title}>
+          <Link
+            className="result-open"
+            to={"/properties/" + p.id}
+            aria-label={"Open " + p.title}
+          >
             <Icon name="arrow" />
           </Link>
         </article>

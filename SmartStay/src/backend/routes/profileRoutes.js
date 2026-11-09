@@ -3,7 +3,17 @@ const router = express.Router();
 const { authenticateToken } = require("../middleware/authMiddleware");
 const c = require("../controllers/profileController");
 
-router.get("/roommates", authenticateToken, require("../controllers/roommateController").listRoommates);
+router.get(
+  "/roommates",
+  authenticateToken,
+  require("../controllers/roommateController").listRoommates,
+);
+
+router.get(
+  "/roommates/matches",
+  authenticateToken,
+  require("../controllers/roommateController").getRoommateMatches,
+);
 
 router.get("/me", authenticateToken, c.getMyProfile);
 router.put("/me", authenticateToken, c.updateMyProfile);

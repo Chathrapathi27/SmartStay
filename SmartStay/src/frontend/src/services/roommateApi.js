@@ -70,4 +70,18 @@ export const roommateApi = {
       hasMore: false,
     };
   },
+  matches: async ({ limit = 20, min_score = 0 } = {}, auth) => {
+    if (IS_DEMO) {
+      return {
+        items: [],
+        count: 0,
+        considered: 0,
+      };
+    }
+
+    return request("/profile/roommates/matches", {
+      token: auth.token,
+      params: { limit, min_score },
+    });
+  },
 };
