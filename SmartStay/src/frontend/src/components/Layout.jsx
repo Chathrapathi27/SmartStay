@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { IS_DEMO } from '../services/api';
+import { Heart } from "lucide-react";
 import Icon from './Icons';
 export default function Layout() {
   const auth = useAuth();
@@ -39,6 +40,11 @@ export default function Layout() {
             Home
           </NavLink>
           <NavLink to="/search">Search</NavLink>
+          {auth.user?.role === "TENANT" && (
+            <NavLink to="/favorites" className="nav-favorites">
+              <span>Favorites</span>
+            </NavLink>
+          )}
           {auth.user && (
             <>
               {auth.user.role === "OWNER" && (

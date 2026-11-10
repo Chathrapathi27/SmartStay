@@ -111,7 +111,7 @@ export const properties = {
 
   getMediaFile: (propertyId, mediaId, s) =>
     http
-      .get(
+      .get( 
         `/properties/${encodeURIComponent(propertyId)}/media/${encodeURIComponent(mediaId)}/file`,
         {
           headers: {
@@ -190,3 +190,29 @@ export const profiles = {
           body: data,
         }),
 };
+
+
+export const favorites = {
+  list: (s) =>
+    request("/favorites", {
+      token: s.token,
+    }).then((result) => result),
+
+  ids: (s) =>
+    request("/favorites/ids", {
+      token: s.token,
+    }),
+
+  add: (propertyId, s) =>
+    request(`/favorites/${encodeURIComponent(propertyId)}`, {
+      method: "POST",
+      token: s.token,
+    }),
+
+  remove: (propertyId, s) =>
+    request(`/favorites/${encodeURIComponent(propertyId)}`, {
+      method: "DELETE",
+      token: s.token,
+    }),
+};
+
