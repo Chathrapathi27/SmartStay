@@ -14,20 +14,25 @@ export default function Layout() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div className="brand-band">
-        <Link className="brand" to="/">
-          <span className="brand-mark">
-            <Icon name="home" size={25} />
-          </span>
-          <span>
-            SmartStay<small>Find a place that feels like home.</small>
-          </span>
-        </Link>
-      </div>
+
       <header className="header">
-        <Link className="brand compact" to="/">
-          <Icon name="home" />
-          SmartStay
+        <Link
+          className="brand compact nav-brand"
+          to="/"
+          aria-label="SmartStay home"
+        >
+          <img
+            src="/images/smartstay-logo.png"
+            alt=""
+            className="nav-house-icon"
+          />
+
+          <span className="nav-brand-text">
+            <span className="nav-brand-name">
+              Smart<span>Stay</span>
+            </span>
+            <small>FIND • BOOK • STAY</small>
+          </span>
         </Link>
         <nav aria-label="Main navigation">
           <NavLink to="/" end>
@@ -36,7 +41,11 @@ export default function Layout() {
           <NavLink to="/search">Search</NavLink>
           {auth.user && (
             <>
-              {auth.user.role === 'OWNER' && <NavLink to="/owner">My Listings</NavLink>}
+              {auth.user.role === "OWNER" && (
+                <NavLink to="/owner">My Listings</NavLink>
+              )}
+              <NavLink to="/roommates">Roommates</NavLink>
+              <NavLink to="/messages">Messages</NavLink>
               <NavLink to="/profile">Profile</NavLink>
             </>
           )}
@@ -66,9 +75,12 @@ export default function Layout() {
       {IS_DEMO && (
         <div className="demo-bar">
           <span>
-            <strong>UI demo</strong> · Sample properties and local browser storage.
+            <strong>UI demo</strong> · Sample properties and local browser
+            storage.
           </span>
-          {!auth.user && <button onClick={auth.demoSignIn}>Try owner view →</button>}
+          {!auth.user && (
+            <button onClick={auth.demoSignIn}>Try owner view →</button>
+          )}
         </div>
       )}
       <main id="main" tabIndex="-1">
@@ -79,7 +91,6 @@ export default function Layout() {
           SmartStay
         </Link>
         <span>Find a place that feels like home.</span>
-        <small>Team Innovators · Phase 1</small>
       </footer>
     </>
   );

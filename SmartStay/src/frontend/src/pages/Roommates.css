@@ -1,0 +1,112 @@
+/* Scoped to the roommate screens; shared branding remains unchanged. */
+.roommate-form fieldset {
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+.roommate-form legend {
+  color: var(--green);
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+.roommate-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.roommate-hint {
+  color: #53665d;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+.roommate-search {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.roommate-search label {
+  flex: 1;
+  margin: 0;
+}
+.roommate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.roommate-card {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.roommate-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.roommate-person h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.roommate-person p {
+  font-size: 13px;
+  margin: 0;
+}
+.roommate-person .avatar {
+  flex-shrink: 0;
+}
+.roommate-bio {
+  white-space: pre-wrap;
+}
+.roommate-card dl {
+  margin: 18px 0;
+  font-size: 13px;
+}
+.roommate-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.roommate-card dt {
+  font-weight: 600;
+}
+.roommate-card dd {
+  margin: 0;
+  text-align: right;
+  text-transform: capitalize;
+}
+.roommate-hobbies {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.roommate-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+@media (max-width: 900px) {
+  .roommate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .roommate-grid,
+  .roommate-fields {
+    grid-template-columns: 1fr;
+  }
+  .roommate-search {
+    flex-wrap: wrap;
+  }
+  .roommate-search label {
+    flex-basis: 100%;
+  }
+  .page-heading:has(+ .roommate-form) {
+    align-items: start;
+    flex-direction: column;
+  }
+}

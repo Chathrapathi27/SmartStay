@@ -1,4 +1,4 @@
-// PJ's property input validation. This does not change database schema or authentication.
+// Property input validation. This does not change database schema or authentication.
 
 const TYPES = [
   "Apartment",
