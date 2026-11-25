@@ -1,0 +1,45 @@
+@startuml
+hide empty methods
+class User {
+user_id : bigint
+role : enum
+account_status : enum
+last_login_at : datetime
+}
+class Property {
+property_id : bigint
+owner_id : bigint
+listing_status : enum
+}
+class IssueReport {
+report_id : bigint
+reporter_id : bigint
+status : enum
+resolution : string
+}
+class AdminAuditLog {
+audit_id : bigint
+actor_id : bigint
+action : enum
+target_id : bigint
+previous_status : string
+new_status : string
+reason : string
+}
+class AdminController <<module>> {
+users()
+userStatus()
+listingStatus()
+reportStatus()
+activity()
+overview()
+}
+User "1" -- "0..*" Property : owns
+User "1" -- "0..*" IssueReport : submits
+User "1" -- "0..*" AdminAuditLog : acts
+IssueReport "0..*" --> "0..1" Property : reports
+AdminController ..> User : manages
+AdminController ..> Property : moderates
+AdminController ..> IssueReport : investigates
+AdminController ..> AdminAuditLog : records in transaction
+@enduml

@@ -5,7 +5,7 @@ const { getUserId, getUserRole } = require("../utils/authUser");
 // Availability lives on the properties table:
 //   available_rooms, available_from, lease_term_months, listing_status
 const OWNER_STATUSES = ["draft", "available", "unavailable"];
-const ADMIN_STATUSES = [...OWNER_STATUSES, "removed_by_admin"];
+const ADMIN_STATUSES = OWNER_STATUSES; // Moderation uses the audited /api/admin endpoints.
 
 const validDate = (s) => {
   if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) {
@@ -79,7 +79,7 @@ exports.updateAvailability = async (req, res) => {
         .status(403)
         .json({ success: false, message: "You do not own this property" });
     }
-    if (current.listing_status === "removed_by_admin" && !isAdmin) {
+    if (current.listing_status === "removed_by_admin") {
       return res
         .status(403)
         .json({
@@ -162,12 +162,14 @@ exports.updateAvailability = async (req, res) => {
         });
     }
 
-    await db.query(
+    const [updated] = await db.query(
       `UPDATE properties
           SET available_rooms = ?, available_from = ?, lease_term_months = ?, listing_status = ?
-        WHERE property_id = ?`,
+        WHERE property_id = ? AND listing_status NOT IN ('deleted', 'removed_by_admin')`,
       [available_rooms, available_from, lease_term_months, listing_status, id],
     );
+
+    if (!updated.affectedRows) return res.status(409).json({ success: false, message: "The listing is no longer editable. Refresh and try again." });
 
     res.status(200).json({
       success: true,

@@ -84,6 +84,8 @@ exports.createConversation = async (req, res) => {
          FROM properties p
          INNER JOIN users u ON u.user_id = p.owner_id
          WHERE p.property_id = ?
+           AND p.deleted_at IS NULL
+           AND p.listing_status IN ('available', 'unavailable')
            AND u.role = 'owner'
            AND u.account_status = 'active'`,
         [propertyId],

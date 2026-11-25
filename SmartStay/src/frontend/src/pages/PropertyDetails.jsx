@@ -86,8 +86,6 @@ function Details({ id }) {
   const status = (p.listingStatus ?? p.availability ?? "").toUpperCase();
 
   const isAvailable = status === "AVAILABLE";
-  const owned =
-    auth.user?.role === "OWNER" && String(auth.user?.id) === String(p.ownerId);
   const media = p.media?.[selected];
   return (
     <div className="page">
@@ -214,6 +212,7 @@ function Details({ id }) {
             </p>
           )}
           <ErrorMessage message={error} />
+          {auth.user && <Link className="button secondary full" to={`/reports?propertyId=${encodeURIComponent(id)}`}>Report this listing</Link>}
         </aside>
       </div>
       <dialog

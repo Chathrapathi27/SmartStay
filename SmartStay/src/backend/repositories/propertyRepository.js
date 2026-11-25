@@ -53,7 +53,7 @@ async function findById(id) {
      FROM properties p
      WHERE p.property_id = ?
        AND p.deleted_at IS NULL
-       AND p.listing_status <> 'deleted'
+       AND p.listing_status NOT IN ('deleted', 'removed_by_admin')
      LIMIT 1`,
     [id],
   );
@@ -189,7 +189,7 @@ async function updateOwned(id, data, ownerId) {
      WHERE property_id = ?
        AND owner_id = ?
        AND deleted_at IS NULL
-       AND listing_status <> 'deleted'`,
+       AND listing_status NOT IN ('deleted', 'removed_by_admin')`,
     [
       data.title,
       data.description,
@@ -230,7 +230,7 @@ async function deleteOwned(id, ownerId) {
      WHERE property_id = ?
        AND owner_id = ?
        AND deleted_at IS NULL
-       AND listing_status <> 'deleted'`,
+       AND listing_status NOT IN ('deleted', 'removed_by_admin')`,
     [id, ownerId],
   );
 
