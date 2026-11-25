@@ -106,7 +106,8 @@ export default function OwnerDashboard() {
                       </p>
                     </div>
                     <div className="owner-row-actions">
-                      <StatusBadge status={p.listingStatus ?? p.availability} />
+                      {(p.listingStatus ?? p.availability)?.toLowerCase() === 'removed_by_admin' ? <span className="badge unavailable">Removed by admin</span> : <StatusBadge status={p.listingStatus ?? p.availability} />}
+                      {(p.listingStatus ?? p.availability)?.toLowerCase() === 'removed_by_admin' ? <small>Contact support to request a review.</small> :
                       <div>
                         <Link
                           className="button secondary small"
@@ -124,7 +125,7 @@ export default function OwnerDashboard() {
                         >
                           Delete
                         </button>
-                      </div>
+                      </div>}
                     </div>
                   </article>
                 ))}

@@ -1,0 +1,30 @@
+@startuml
+actor Administrator
+participant "Admin UI" as UI
+participant "JWT and current DB role" as Auth
+participant AdminController as C
+database MySQL as DB
+Administrator -> UI : Remove listing, enter reason
+UI -> Auth : PATCH /admin/listings/:id/status
+alt Missing/invalid JWT or non-admin
+Auth --> UI : 401 or 403
+else Active administrator
+Auth -> C : authenticated user
+C -> DB : BEGIN; SELECT listing FOR UPDATE
+DB --> C : current status
+alt Stale or invalid transition
+C -> DB : ROLLBACK
+C --> UI : 409 refresh required
+else Valid transition
+C -> DB : UPDATE properties; INSERT admin_audit_log
+alt Audit write fails
+C -> DB : ROLLBACK
+C --> UI : 500; listing unchanged
+else Both writes succeed
+C -> DB : COMMIT
+C --> UI : 200 saved
+UI -> UI : Refresh listings
+end
+end
+end
+@enduml
