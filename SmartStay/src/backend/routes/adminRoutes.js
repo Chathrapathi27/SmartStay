@@ -1,0 +1,17 @@
+const router = require('express').Router();
+const { authenticateToken } = require('../middleware/authMiddleware');
+const { authorizeRoles } = require('../middleware/roleMiddleware');
+const c = require('../controllers/adminController');
+router.use(authenticateToken, authorizeRoles('admin'));
+router.get('/overview', c.overview);
+router.get('/users', c.users);
+router.get('/users/:id', c.user);
+router.patch('/users/:id/status', c.userStatus);
+router.get('/listings', c.listings);
+router.get('/listings/:id', c.listing);
+router.get('/listings/:id/media/:mediaId', c.listingMedia);
+router.patch('/listings/:id/status', c.listingStatus);
+router.get('/reports', c.reports);
+router.patch('/reports/:id/status', c.reportStatus);
+router.get('/activity', c.activity);
+module.exports = router;

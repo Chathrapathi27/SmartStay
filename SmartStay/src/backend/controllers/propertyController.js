@@ -3,7 +3,7 @@ const pool = require("../config/db");
 async function searchProperties(req, res, next) {
   try {
     const { location, minRent, maxRent, availability } = req.query;
-    const conditions = ["p.deleted_at IS NULL"];
+    const conditions = ["p.deleted_at IS NULL", "p.listing_status IN ('available', 'unavailable')"];
     const params = [];
 
     if (location !== undefined) {

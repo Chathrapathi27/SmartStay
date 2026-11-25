@@ -8,7 +8,7 @@ async function findOwnedProperty(propertyId, ownerId) {
      WHERE property_id = ?
        AND owner_id = ?
        AND deleted_at IS NULL
-       AND listing_status <> 'deleted'
+       AND listing_status NOT IN ('deleted', 'removed_by_admin')
      LIMIT 1`,
     [propertyId, ownerId],
   );

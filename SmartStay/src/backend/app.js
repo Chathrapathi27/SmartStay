@@ -42,6 +42,9 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/messages", messageRoutes);
 // Favorites API
 app.use("/api/favorites", favoritesRoutes);
+// Phase 3 administration and authenticated issue reporting.
+app.use("/api/admin", require("./routes/adminRoutes"));
+app.use("/api/reports", require("./routes/reportRoutes"));
 
 // Verify the current user's JWT
 app.get("/api/auth/me", authenticateToken, (req, res) => {

@@ -14,19 +14,22 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Messages from "./pages/Messages";
 import FavoritesPage from "./pages/FavoritesPage";
+import AdminPage from './pages/AdminPage';
+import ReportsPage from './pages/ReportsPage';
 import './App.css';
 
-function Protected({ owner = false, children }) {
+function Protected({ owner = false, admin = false, children }) {
   const auth = useAuth();
   const location = useLocation();
   if (!auth.ready) return <Loading />;
   if (!auth.isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
   if (owner && auth.user.role !== 'OWNER') return <EmptyState title="An owner account is required" />;
+  if (admin && auth.user.role !== 'ADMIN') return <EmptyState title="An administrator account is required" />;
   return children;
 }
 function Dashboard() {
   const { user } = useAuth();
-  return <Navigate to={user.role === 'OWNER' ? '/owner' : '/search'} replace />;
+  return <Navigate to={user.role === 'ADMIN' ? '/admin' : user.role === 'OWNER' ? '/owner' : '/search'} replace />;
 }
 export default function App() {
   return <BrowserRouter><AuthProvider><Routes>
@@ -37,6 +40,8 @@ export default function App() {
       <Route path="search" element={<SearchPage />} />
       <Route path="properties/:id" element={<PropertyDetails />} />
       <Route path="dashboard" element={<Protected><Dashboard /></Protected>} />
+      <Route path="admin" element={<Protected admin><AdminPage /></Protected>} />
+      <Route path="reports" element={<Protected><ReportsPage /></Protected>} />
       <Route path="owner" element={<Protected owner><OwnerDashboard /></Protected>} />
       <Route path="owner/properties/new" element={<Protected owner><PropertyEditor /></Protected>} />
       <Route path="owner/properties/:id/edit" element={<Protected owner><PropertyEditor /></Protected>} />

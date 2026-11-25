@@ -1,9 +1,7 @@
-import React from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/useAuth';
-import { IS_DEMO } from '../services/api';
-import { Heart } from "lucide-react";
-import Icon from './Icons';
+import React from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
+import { IS_DEMO } from "../services/api";
 export default function Layout() {
   const auth = useAuth();
   const location = useLocation();
@@ -50,9 +48,17 @@ export default function Layout() {
               {auth.user.role === "OWNER" && (
                 <NavLink to="/owner">My Listings</NavLink>
               )}
-              <NavLink to="/roommates">Roommates</NavLink>
-              <NavLink to="/messages">Messages</NavLink>
+              {auth.user.role === "ADMIN" && (
+                <NavLink to="/admin">Admin</NavLink>
+              )}
+              {auth.user.role !== "ADMIN" && (
+                <NavLink to="/roommates">Roommates</NavLink>
+              )}
+              {auth.user.role !== "ADMIN" && (
+                <NavLink to="/messages">Messages</NavLink>
+              )}
               <NavLink to="/profile">Profile</NavLink>
+              <NavLink to="/reports">Support</NavLink>
             </>
           )}
         </nav>
