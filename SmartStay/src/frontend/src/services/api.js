@@ -95,7 +95,7 @@ export const properties = {
   get: (id) =>
     IS_DEMO ? demo.get(id) : request("/properties/" + encodeURIComponent(id)),
 
-  media: (propertyId, s) =>
+  media: (propertyId, s = {}) =>
     IS_DEMO
       ? Promise.resolve([])
       : request(`/properties/${encodeURIComponent(propertyId)}/media`, {
@@ -111,7 +111,7 @@ export const properties = {
 
   getMediaFile: (propertyId, mediaId, s) =>
     http
-      .get( 
+      .get(
         `/properties/${encodeURIComponent(propertyId)}/media/${encodeURIComponent(mediaId)}/file`,
         {
           headers: {

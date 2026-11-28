@@ -1,5 +1,9 @@
 import { filterProperties } from "../utils/validation.js";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+
+const API_ORIGIN = new URL(API_BASE_URL).origin;
 export function normalizeSearchProperty(row) {
   let amenities = row.amenities || [];
   if (typeof amenities === "string") {
@@ -32,7 +36,10 @@ export function normalizeSearchProperty(row) {
         ? "AVAILABLE"
         : "UNAVAILABLE",
     amenities: Array.isArray(amenities) ? amenities : [],
-    media: [],
+    media: (Array.isArray(row.media) ? row.media : []).map((item) => ({
+      ...item,
+      url: item.url?.startsWith("http") ? item.url : `${API_ORIGIN}${item.url}`,
+    })),
     createdAt: row.created_at,
   };
 }

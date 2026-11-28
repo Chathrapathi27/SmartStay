@@ -114,6 +114,56 @@ async function searchProperties(req, res, next) {
 
     const [properties] = await pool.execute(sql, params);
 
+    if (properties.length > 0) {
+      const propertyIds = properties.map((property) => property.property_id);
+      const placeholders = propertyIds.map(() => "?").join(",");
+
+      const [mediaRows] = await pool.execute(
+        `SELECT
+           pm.media_id AS id,
+           pm.property_id AS propertyId,
+           pm.file_name AS name,
+           pm.file_path AS fileName,
+           pm.media_type AS mediaType,
+           pm.mime_type AS type,
+           pm.file_size AS size,
+           pm.display_order AS displayOrder
+         FROM property_media pm
+         INNER JOIN properties p
+           ON p.property_id = pm.property_id
+         WHERE pm.property_id IN (${placeholders})
+           AND p.deleted_at IS NULL
+           AND p.listing_status = 'available'
+           AND p.available_rooms > 0
+         ORDER BY pm.display_order ASC, pm.media_id ASC`,
+        propertyIds,
+      );
+
+      const mediaByProperty = new Map();
+
+      for (const item of mediaRows) {
+        const propertyId = String(item.propertyId);
+
+        if (!mediaByProperty.has(propertyId)) {
+          mediaByProperty.set(propertyId, []);
+        }
+
+        mediaByProperty.get(propertyId).push({
+          ...item,
+          url: `/api/properties/${propertyId}/media/${item.id}/file`,
+        });
+      }
+
+      for (const property of properties) {
+        property.media =
+          mediaByProperty.get(String(property.property_id)) || [];
+      }
+    } else {
+      for (const property of properties) {
+        property.media = [];
+      }
+    }
+
     return res.status(200).json({
       success: true,
       count: properties.length,
