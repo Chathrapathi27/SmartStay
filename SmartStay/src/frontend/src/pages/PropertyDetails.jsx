@@ -17,7 +17,19 @@ function Details({ id }) {
   const auth = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const result = useLoad(useCallback(() => properties.get(id), [id]));
+  const result = useLoad(
+    useCallback(async () => {
+      const [property, media] = await Promise.all([
+        properties.get(id),
+        properties.media(id),
+      ]);
+
+      return {
+        ...property,
+        media,
+      };
+    }, [id]),
+  );
   const [selected, setSelected] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -103,7 +115,11 @@ function Details({ id }) {
           <h1>{p.title}</h1>
           <p className="location">
             <Icon name="pin" />
-            {p.location}
+            {p.location ||
+              [p.city, p.state].filter(Boolean).join(", ") ||
+              p.addressLine1 ||
+              p.address_line1 ||
+              "Location not provided"}
           </p>
         </div>
         <span className={"badge static " + (isAvailable ? "" : "muted")}>
@@ -191,6 +207,7 @@ function Details({ id }) {
             <span>Listing status</span>
             <strong>{isAvailable ? "Available" : "Unavailable"}</strong>
           </div>
+
           {auth.user?.role === "TENANT" ? (
             <>
               <button
@@ -206,13 +223,35 @@ function Details({ id }) {
                 Have questions about this property? Contact the owner directly.
               </p>
             </>
+          ) : !auth.user ? (
+            <div className="login-prompt">
+              <h3>Interested in this property?</h3>
+              <p className="summary-note">
+                Log in or create an account to contact the property owner and
+                explore additional housing services.
+              </p>
+              <Link className="button full" to="/login">
+                Log In
+              </Link>
+              <Link className="button secondary full" to="/register">
+                Register
+              </Link>
+            </div>
           ) : (
             <p className="summary-note">
               Explore the details and find the space that fits your life.
             </p>
           )}
+
           <ErrorMessage message={error} />
-          {auth.user && <Link className="button secondary full" to={`/reports?propertyId=${encodeURIComponent(id)}`}>Report this listing</Link>}
+          {auth.user && (
+            <Link
+              className="button secondary full"
+              to={`/reports?propertyId=${encodeURIComponent(id)}`}
+            >
+              Report this listing
+            </Link>
+          )}
         </aside>
       </div>
       <dialog

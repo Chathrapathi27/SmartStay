@@ -99,15 +99,23 @@ function createPropertyMediaController(repository = mediaRepository) {
         });
       }
 
-      const property = await repository.findOwnedProperty(
-        propertyId,
-        String(req.user?.userId || ""),
-      );
+      const userId = String(req.user?.userId || "");
+
+      // Owners can view media for their own listings,
+      // including listings that are not publicly available.
+      let property = userId
+        ? await repository.findOwnedProperty(propertyId, userId)
+        : null;
+
+      // Other users can view media only for public listings.
+      if (!property) {
+        property = await repository.findPublicProperty(propertyId);
+      }
 
       if (!property) {
         return res.status(404).json({
           success: false,
-          message: "Property not found.",
+          message: "Property not found or media is not publicly available.",
         });
       }
 
@@ -136,10 +144,24 @@ function createPropertyMediaController(repository = mediaRepository) {
         });
       }
 
-      const property = await mediaRepository.findOwnedProperty(
-        propertyId,
-        String(req.user?.userId || ""),
-      );
+      const userId = String(req.user?.userId || "");
+
+      // Check owner access first.
+      let property = userId
+        ? await repository.findOwnedProperty(propertyId, userId)
+        : null;
+
+      // Otherwise, check public listing visibility.
+      if (!property) {
+        property = await repository.findPublicProperty(propertyId);
+      }
+
+      if (!property) {
+        return res.status(404).json({
+          success: false,
+          message: "Property not found or media is not publicly available.",
+        });
+      }
 
       const media = await repository.findById(propertyId, mediaId);
 
@@ -150,16 +172,10 @@ function createPropertyMediaController(repository = mediaRepository) {
         });
       }
 
-      // A property owner may access media for their own property.
-      // Public access is checked separately in the next implementation step.
-      if (!property) {
-        return res.status(403).json({
-          success: false,
-          message: "You are not authorized to access this media file.",
-        });
-      }
-
-      const filePath = path.join(uploadDirectory, media.fileName);
+      const filePath = path.join(
+        uploadDirectory,
+        path.basename(media.fileName),
+      );
 
       return res.sendFile(filePath, (error) => {
         if (error && !res.headersSent) {
@@ -170,6 +186,7 @@ function createPropertyMediaController(repository = mediaRepository) {
       next(error);
     }
   }
+
 
   return { upload, list, getFile };
 }

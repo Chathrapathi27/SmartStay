@@ -30,8 +30,8 @@ function createPropertyRouter(repository) {
   );
   router.post("/", ...owner, controller.create);
   router.post("/:id/media", ...owner, upload.array("files", 8), mediaController.upload);
-  router.get("/:id/media", ...owner, mediaController.list);
-  router.get("/:id/media/:mediaId/file", authenticateToken, authorizeRoles("owner"), mediaController.getFile);
+  router.get("/:id/media", mediaController.list);
+  router.get("/:id/media/:mediaId/file", mediaController.getFile);
   router.get("/search", searchProperties);
   router.get("/:id", controller.get);
   router.put("/:id", ...owner, controller.update);

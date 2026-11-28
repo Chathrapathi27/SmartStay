@@ -16,6 +16,23 @@ async function findOwnedProperty(propertyId, ownerId) {
   return rows[0] || null;
 }
 
+
+async function findPublicProperty(propertyId) {
+  const [rows] = await pool.execute(
+    `SELECT property_id
+     FROM properties
+     WHERE property_id = ?
+       AND deleted_at IS NULL
+       AND listing_status = 'available'
+       AND available_rooms > 0
+     LIMIT 1`,
+    [propertyId],
+  );
+
+  return rows[0] || null;
+}
+
+
 async function createMany(propertyId, files) {
   if (!files.length) return [];
 
@@ -116,8 +133,10 @@ async function findById(propertyId, mediaId) {
 }
 
 
+
 module.exports = {
   findOwnedProperty,
+  findPublicProperty,
   createMany,
   listByProperty,
   findById,

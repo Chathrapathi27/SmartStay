@@ -2,8 +2,11 @@ import { Link } from "react-router-dom";
 import Icon from "./Icons";
 import { money } from "../utils/validation";
 import { Heart } from "lucide-react";
+import { useAuth } from "../context/useAuth";
+
 export function PropertyImage({ property }) {
   const media = property.media?.find((m) => m.type.startsWith("image/"));
+
   return (
     <img
       src={media?.url || "/images/placeholder.svg"}
@@ -42,36 +45,54 @@ export function FavoriteButton({ isFavorite = false, onToggle, busy = false }) {
   );
 }
 
-export default function PropertyCard({property, isFavorite = false, onFavoriteToggle, favoriteBusy = false}) {
+export default function PropertyCard({
+  property,
+  isFavorite = false,
+  onFavoriteToggle,
+  favoriteBusy = false,
+  showFavorite = true,
+}) {
+  const auth = useAuth();
+
   return (
     <article className="property-card">
       <Link className="card-image" to={"/properties/" + property.id}>
         <PropertyImage property={property} />
         <StatusBadge status={property.listingStatus ?? property.availability} />
       </Link>
-      <FavoriteButton
-        isFavorite={isFavorite}
-        onToggle={() => onFavoriteToggle?.(property.id)}
-        busy={favoriteBusy}
-      />
+
+      {/* Show favorites only to logged-in users */}
+      {auth?.isAuthenticated === true && showFavorite && (
+        <FavoriteButton
+          isFavorite={isFavorite}
+          onToggle={() => onFavoriteToggle?.(property.id)}
+          busy={favoriteBusy}
+        />
+      )}
+
       <div className="card-body">
         <h3>
           <Link to={"/properties/" + property.id}>{property.title}</Link>
         </h3>
+
         <div className="card-price">
           {money(property.rent)}
           <span>/month</span>
         </div>
+
         <p className="location">
           <Icon name="pin" size={14} />
           {property.location}
         </p>
+
         <div className="card-bottom">
           <span>
             <Icon name="bed" size={15} />
             {property.rooms} Beds
           </span>
+
           <span>{property.bathrooms ?? "—"} Baths</span>
+
           <Link
             aria-label={"View " + property.title}
             to={"/properties/" + property.id}

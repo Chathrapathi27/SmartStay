@@ -9,7 +9,7 @@ import Icon from '../components/Icons';
 export default function Home() {
   const [location, setLocation] = useState('');
   const navigate = useNavigate();
-  const result = useLoad(useCallback(() => properties.list({}), []));
+  const result = useLoad(useCallback(() => properties.search({}), []));
   return (
     <div className="home page">
       <section className="home-hero">
@@ -29,7 +29,7 @@ export default function Home() {
             className="hero-search"
             onSubmit={(e) => {
               e.preventDefault();
-              navigate('/search?' + new URLSearchParams({ location }));
+              navigate("/search?" + new URLSearchParams({ location }));
             }}
           >
             <input
@@ -46,12 +46,15 @@ export default function Home() {
       </section>
       <div className="categories">
         {[
-          ['Apartment', 'Apartments', 'grid'],
-          ['Room', 'Rooms', 'bed'],
-          ['Shared Housing', 'Shared Housing', 'home'],
-          ['House', 'Houses', 'home'],
+          ["Apartment", "Apartments", "grid"],
+          ["Room", "Rooms", "bed"],
+          ["Shared Housing", "Shared Housing", "home"],
+          ["House", "Houses", "home"],
         ].map(([value, label, icon]) => (
-          <Link key={value} to={'/search?' + new URLSearchParams({ propertyType: value })}>
+          <Link
+            key={value}
+            to={"/search?" + new URLSearchParams({ propertyType: value })}
+          >
             <Icon name={icon} />
             <span>{label}</span>
           </Link>
@@ -73,7 +76,10 @@ export default function Home() {
           </button>
         </>
       ) : result.data.length ? (
-        <PropertyList properties={result.data.slice(0, 8)} />
+        <PropertyList
+          properties={result.data.slice(0, 8)}
+          showFavorite={false}
+        />
       ) : (
         <EmptyState title="No properties posted yet">
           <p>Check back when owners add their first listings.</p>
