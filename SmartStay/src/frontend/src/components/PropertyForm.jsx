@@ -28,6 +28,13 @@ function normalizePropertyForForm(property) {
   return {
     ...EMPTY_PROPERTY,
     ...property,
+    title: property.title ?? "",
+    description: property.description ?? "",
+    addressLine1: property.addressLine1 ?? "",
+    addressLine2: property.addressLine2 ?? "",
+    city: property.city ?? "",
+    state: property.state ?? "",
+    zipCode: property.zipCode ?? "",
     propertyType:
       propertyTypes[property.propertyType] ??
       property.propertyType ??
@@ -106,8 +113,8 @@ export default function PropertyForm({ initialValue, onSave, saving, error, auth
     }
     onSave({
       ...form,
-      title: form.title.trim(),
-      description: form.description.trim(),
+      title: String(form.title ?? "").trim(),
+      description: String(form.description ?? "").trim(),
       rent: Number(form.rent),
       securityDeposit:
         form.securityDeposit === "" || form.securityDeposit == null
