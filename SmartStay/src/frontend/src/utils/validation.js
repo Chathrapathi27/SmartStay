@@ -5,7 +5,7 @@ export const PROPERTY_TYPES = [
   'Condo',
   'Townhouse',
   'Studio',
-  'Shared House',
+  'Shared Room',
 ];
 
 export const AMENITIES = [
